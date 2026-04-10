@@ -35,12 +35,14 @@ import type {
 	Story,
 	StoryReel,
 	ProfileInfo,
+	Post,
 } from './types/instagram.js';
 import {
 	parseMessageItem,
 	parseReactionEvent,
 	parseSeenEvent,
 	getBestMediaUrl,
+	normalizeMediaShareToPost,
 } from './utils/message-parser.js';
 import {createContextualLogger} from './utils/logger.js';
 
@@ -1017,6 +1019,29 @@ export class InstagramClient extends EventEmitter {
 	 * @param userName - If provided, search for the user id by username first
 	 * @returns A promise that resolves to an array of Story objects
 	 */
+	/**
+	 * Fetches saved posts for the current user.
+	 *
+	 * @returns A promise that resolves to an array of Post objects
+	 */
+	public async getSavedPosts(): Promise<Post[]> {
+		try {
+			const ig = this.getInstagramClient();
+			const savedFeed = ig.feed.saved();
+			const items = await savedFeed.items();
+
+			const posts = items
+				// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+				.map((item: any) => normalizeMediaShareToPost(item))
+				.filter((p): p is Post => p !== undefined);
+
+			return posts;
+		} catch (error) {
+			this.logger.error('Failed to fetch saved posts', error);
+			throw error;
+		}
+	}
+
 	public async getStoriesForUser(
 		userId?: number | string,
 		userName?: string,
