@@ -196,7 +196,7 @@ function parseReactions(
 /**
  * Try to coerce any media-share-like payload into a Post the UI can render.
  */
-function normalizeMediaShareToPost(
+export function normalizeMediaShareToPost(
 	rawMediaShare: RawMediaSharePayload | undefined,
 ): Post | undefined {
 	if (!rawMediaShare) return undefined;
